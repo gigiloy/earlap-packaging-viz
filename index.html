@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EARLAP Beauty Tape — Ambalaj Optimizasyonu</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, Segoe UI, sans-serif; background: #0f1419; color: #e1e5e9; min-height: 100vh; }
+  .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+  header { text-align: center; margin-bottom: 40px; padding-bottom: 20px; border-bottom: 2px solid #2a9d8f; }
+  h1 { font-size: 28px; color: #2a9d8f; margin-bottom: 8px; }
+  .subtitle { font-size: 14px; color: #8b949e; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
+  .card { background: #1a2028; border-radius: 12px; overflow: hidden; border: 1px solid #30363d; transition: transform 0.15s, border-color 0.15s; }
+  .card:hover { transform: translateY(-2px); border-color: #2a9d8f; }
+  .card a { display: block; color: inherit; text-decoration: none; padding: 24px; }
+  .card h2 { font-size: 20px; color: #2a9d8f; margin-bottom: 6px; }
+  .card .label { font-size: 11px; color: #8b949e; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 12px; }
+  .card .spec { font-size: 13px; color: #c9d1d9; margin: 8px 0; }
+  .card .spec b { color: #2a9d8f; }
+  .card .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #30363d; }
+  .metric { font-size: 12px; }
+  .metric span { display: block; color: #6e7681; font-size: 10px; text-transform: uppercase; }
+  .metric b { color: #4ade80; font-size: 14px; }
+  .arrow { color: #2a9d8f; font-size: 12px; margin-top: 14px; text-align: right; }
+  footer { text-align: center; margin-top: 40px; font-size: 11px; color: #6e7681; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>EARLAP Beauty Tape</h1>
+    <div class="subtitle">Ambalaj & Palet Optimizasyon — Kare vs Dikdörtgen Karşılaştırma</div>
+  </header>
+
+  <div class="cards">
+    <div class="card">
+      <a href="kare.html">
+        <div class="label">Seçenek 1 · Kare Tasarim</div>
+        <h2>Kare Kutu 96.5 × 96.5 × 15</h2>
+        <div class="spec">Koli: <b>400 × 400 × 150 mm</b> (kare)</div>
+        <div class="spec">Koli içi boşluk: <b>0 mm</b> ✓</div>
+        <div class="spec">Sheet bolluk: <b>L 9 · W 21.5 mm</b></div>
+        <div class="metrics">
+          <div class="metric"><span>Kutu/koli</span><b>144</b></div>
+          <div class="metric"><span>Euro/palet</span><b>10,368</b></div>
+          <div class="metric"><span>Koli ağırlık</span><b>~5.8 kg</b></div>
+          <div class="metric"><span>Euro/katman</span><b>6 koli</b></div>
+        </div>
+        <div class="arrow">3D görseli görmek için tıkla →</div>
+      </a>
+    </div>
+
+    <div class="card">
+      <a href="dikdortgen.html">
+        <div class="label">Seçenek 2 · Dikdörtgen Tasarim</div>
+        <h2>Dikdörtgen Kutu 117 × 96.5 × 15</h2>
+        <div class="spec">Koli: <b>600 × 400 × 150 mm</b> (dikdörtgen)</div>
+        <div class="spec">Koli içi boşluk: <b>0 mm</b> ✓</div>
+        <div class="spec">Sheet bolluk: <b>L 29.5 · W 21.5 mm</b></div>
+        <div class="metrics">
+          <div class="metric"><span>Kutu/koli</span><b>180</b></div>
+          <div class="metric"><span>Euro/palet</span><b>8,640</b></div>
+          <div class="metric"><span>Koli ağırlık</span><b>~10 kg</b></div>
+          <div class="metric"><span>Euro/katman</span><b>4 koli</b></div>
+        </div>
+        <div class="arrow">3D görseli görmek için tıkla →</div>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    Sheet 75 × 87.5 mm sabit · Karton çift dopel 7mm duvar · Euro 1200×800 tam fit · US 1219×1016 overhang yok
+  </footer>
+</div>
+</body>
+</html>

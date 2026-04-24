@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kare Kutu 96.5 × 96.5 × 15 · Koli 400×400×150</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, Segoe UI, sans-serif; background: #0f1419; color: #e1e5e9; }
+  header { padding: 16px 24px; background: #1a2028; border-bottom: 2px solid #2a9d8f; display: flex; justify-content: space-between; align-items: center; }
+  h1 { font-size: 18px; font-weight: 600; color: #2a9d8f; }
+  .meta { font-size: 12px; color: #8b949e; margin-top: 4px; }
+  .back { color: #2a9d8f; text-decoration: none; font-size: 13px; padding: 6px 12px; border: 1px solid #2a9d8f; border-radius: 6px; }
+  .back:hover { background: #2a9d8f22; }
+  .summary { display: flex; gap: 20px; padding: 10px 24px; background: #161b22; border-bottom: 1px solid #30363d; font-size: 12px; flex-wrap: wrap; }
+  .summary div b { color: #2a9d8f; }
+  .summary div.ok b { color: #4ade80; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+  .panel { background: #1a2028; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+  .panel.full { grid-column: 1 / -1; }
+  .panel h2 { padding: 10px 14px; font-size: 14px; background: #22303c; color: #2a9d8f; border-bottom: 1px solid #2a9d8f33; }
+  .stats { padding: 10px 14px; font-size: 11px; color: #c9d1d9; background: #161b22; border-bottom: 1px solid #30363d; }
+  .stats div { margin: 2px 0; }
+  .stats b { color: #2a9d8f; }
+  canvas { display: block; width: 100%; height: 380px; }
+  .panel.full canvas { height: 460px; }
+  .legend { padding: 8px 14px; font-size: 10px; color: #8b949e; background: #161b22; display: flex; gap: 12px; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  footer { padding: 12px 24px; font-size: 11px; color: #6e7681; border-top: 1px solid #30363d; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Kare Kutu 96.5 × 96.5 × 15 mm · Koli 400 × 400 × 150 mm</h1>
+    <div class="meta">Koli iç 386 × 386 × 136 mm · Çift dopel 7mm duvar · Dizilim 4 × 4 × 9 = 144 kutu</div>
+  </div>
+  <a href="index.html" class="back">← Ana sayfa</a>
+</header>
+
+<div class="summary">
+  <div class="ok">Kutu/koli: <b>144</b></div>
+  <div class="ok">Koli içi boşluk: <b>0 mm</b> ✓</div>
+  <div class="ok">Euro palet: <b>3 × 2 = 6 koli/katman</b> tam fit</div>
+  <div class="ok">US palet: <b>3 × 2 = 6 koli</b> overhang yok</div>
+  <div>Euro birim/palet: <b>10,368</b></div>
+  <div>Koli ağırlığı: <b>~5.8 kg</b></div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>1 · Kutu Tek 3D (96.5 × 96.5 × 15)</h2>
+    <div class="stats">
+      <div>Kare taban, dış ölçü <b>96.5 × 96.5 mm</b> · yükseklik <b>15 mm</b></div>
+      <div>Üretici ±0.5mm hassas keser · kare format shelf'te farklılaştırır</div>
+    </div>
+    <canvas id="box3d"></canvas>
+    <div class="legend">
+      <span><i class="swatch" style="background:#b5e48c"></i>Kutu gövdesi</span>
+      <span><i class="swatch" style="background:#ff6b6b"></i>X ekseni (96.5)</span>
+      <span><i class="swatch" style="background:#4ade80"></i>Y ekseni (15)</span>
+      <span><i class="swatch" style="background:#66ddff"></i>Z ekseni (96.5)</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>2 · Sheet Kutu Içinde (üstten ortografik)</h2>
+    <div class="stats">
+      <div>Sheet 75 × 87.5 mm merkezde</div>
+      <div>Bolluk: L <b>9 mm</b> (4.5 her uç) · W <b>21.5 mm</b> (10.75 her yan)</div>
+      <div>Bolluk alana talimat kartı / QR kod / marka kartı sığar</div>
+    </div>
+    <canvas id="sheet2d"></canvas>
+    <div class="legend">
+      <span><i class="swatch" style="background:#b5e48c"></i>Kutu tabanı</span>
+      <span><i class="swatch" style="background:#ffffff"></i>Sheet (75×87.5)</span>
+      <span><i class="swatch" style="background:#ffcc00"></i>Bolluk alanı</span>
+    </div>
+  </div>
+
+  <div class="panel full">
+    <h2>3 · Koli İçi Dizilim — 144 Kutu, 0 Boşluk</h2>
+    <div class="stats">
+      <div>4 × 96.5 = <b>386 mm</b> ✓ iç ölçüye tam (X ve Z yönü)</div>
+      <div>9 × 15 = 135 mm (H yönünde 1mm pay — paketleme kağıdı doldurur)</div>
+      <div>Iç hacim kullanımı: <b>%99.3</b></div>
+    </div>
+    <canvas id="boxInside"></canvas>
+    <div class="legend">
+      <span><i class="swatch" style="background:#b5e48c"></i>Kutu (144 adet)</span>
+      <span><i class="swatch" style="background:#8b4513"></i>Koli duvarı</span>
+      <span><i class="swatch" style="background:#2a9d8f"></i>Iç çerçeve</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4 · Euro Palet 1200 × 800</h2>
+    <div class="stats">
+      <div>Koli dizilim: <b>3 × 2 = 6 koli/katman</b> ✓ %100 tam fit</div>
+      <div>Katman sayısı: 12 (palet yük. 1800 mm)</div>
+      <div>Toplam: <b>72 koli × 144 = 10,368 birim</b> · ~420 kg</div>
+    </div>
+    <canvas id="euro"></canvas>
+    <div class="legend">
+      <span><i class="swatch" style="background:#a0522d"></i>Palet</span>
+      <span><i class="swatch" style="background:#c68642"></i>Koli</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>5 · US Palet 1219 × 1016 (48×40")</h2>
+    <div class="stats">
+      <div>Koli dizilim: <b>3 × 2 = 6 koli/katman</b> ✓ overhang yok</div>
+      <div>Iç bosluk: 19mm (X) + 216mm (Y) — stretch film sabitler</div>
+      <div>Toplam: <b>72 koli × 144 = 10,368 birim</b> · ~420 kg</div>
+    </div>
+    <canvas id="us"></canvas>
+    <div class="legend">
+      <span><i class="swatch" style="background:#a0522d"></i>Palet</span>
+      <span><i class="swatch" style="background:#c68642"></i>Koli</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Sol-tık drag: dondur · sag-tik: pan · scroll: zoom · Panel 2 sabit ortografik üstten
+</footer>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const COLOR_BOX = 0xb5e48c;
+const COLOR_SHEET = 0xffffff;
+const COLOR_SLACK = 0xffcc00;
+const COLOR_PALLET = 0xa0522d;
+const COLOR_CARTON = 0xc68642;
+const COLOR_CARTON_ALT = 0xa0663a;
+
+function mesh(w, h, d, color, opacity = 1) {
+  return new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    new THREE.MeshLambertMaterial({ color, transparent: opacity < 1, opacity })
+  );
+}
+
+function wire(w, h, d, color = 0x2a9d8f) {
+  return new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)),
+    new THREE.LineBasicMaterial({ color })
+  );
+}
+
+function init(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0f1419);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+  const l1 = new THREE.DirectionalLight(0xffffff, 0.85);
+  l1.position.set(1, 2, 1);
+  scene.add(l1);
+  const l2 = new THREE.DirectionalLight(0xffffff, 0.3);
+  l2.position.set(-1, 0.5, -1);
+  scene.add(l2);
+  return { canvas, renderer, scene };
+}
+
+function perspective(ctx, camPos, target) {
+  const { canvas, renderer, scene } = ctx;
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 50000);
+  cam.position.set(...camPos);
+  const ctl = new OrbitControls(cam, canvas);
+  ctl.target.set(...target);
+  ctl.enableDamping = true;
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  (function loop() {
+    requestAnimationFrame(loop);
+    ctl.update();
+    renderer.render(scene, cam);
+  })();
+}
+
+function ortho(ctx, size) {
+  const { canvas, renderer, scene } = ctx;
+  const ar = canvas.clientWidth / canvas.clientHeight;
+  const cam = new THREE.OrthographicCamera(-size * ar, size * ar, size, -size, 0.1, 5000);
+  cam.position.set(0, 500, 0);
+  cam.up.set(0, 0, -1);
+  cam.lookAt(0, 0, 0);
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    const a = w / h;
+    cam.left = -size * a; cam.right = size * a;
+    cam.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  (function loop() {
+    requestAnimationFrame(loop);
+    renderer.render(scene, cam);
+  })();
+}
+
+// PANEL 1 — Kutu tek 3D
+{
+  const ctx = init('box3d');
+  const box = mesh(96.5, 15, 96.5, COLOR_BOX);
+  box.position.set(0, 7.5, 0);
+  ctx.scene.add(box);
+  const edge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(box.geometry),
+    new THREE.LineBasicMaterial({ color: 0x2d5016 })
+  );
+  edge.position.copy(box.position);
+  ctx.scene.add(edge);
+
+  const axes = new THREE.AxesHelper(80);
+  ctx.scene.add(axes);
+
+  const grid = new THREE.GridHelper(400, 20, 0x2a9d8f, 0x1a2028);
+  grid.material.opacity = 0.3;
+  grid.material.transparent = true;
+  ctx.scene.add(grid);
+
+  perspective(ctx, [140, 120, 180], [0, 7.5, 0]);
+}
+
+// PANEL 2 — Sheet kutu içinde (üstten)
+{
+  const ctx = init('sheet2d');
+  const boxL = 96.5, boxW = 96.5;
+  const sheetL = 87.5, sheetW = 75;
+
+  // Kutu çerçevesi
+  const boxWire = wire(boxL, 0.5, boxW, 0x2a9d8f);
+  boxWire.position.set(0, 10, 0);
+  ctx.scene.add(boxWire);
+
+  // Kutu taban
+  const floor = mesh(boxL, 0.2, boxW, COLOR_BOX, 0.3);
+  floor.position.set(0, 9.8, 0);
+  ctx.scene.add(floor);
+
+  // Bolluk alanları (sarı saydam)
+  const sL = mesh(4.5, 0.4, boxW, COLOR_SLACK, 0.55);
+  sL.position.set(-boxL / 2 + 2.25, 10.1, 0);
+  ctx.scene.add(sL);
+  const sR = mesh(4.5, 0.4, boxW, COLOR_SLACK, 0.55);
+  sR.position.set(boxL / 2 - 2.25, 10.1, 0);
+  ctx.scene.add(sR);
+  const sT = mesh(sheetL, 0.4, 10.75, COLOR_SLACK, 0.55);
+  sT.position.set(0, 10.1, -boxW / 2 + 5.375);
+  ctx.scene.add(sT);
+  const sB = mesh(sheetL, 0.4, 10.75, COLOR_SLACK, 0.55);
+  sB.position.set(0, 10.1, boxW / 2 - 5.375);
+  ctx.scene.add(sB);
+
+  // Sheet
+  const sheet = mesh(sheetL, 0.8, sheetW, COLOR_SHEET);
+  sheet.position.set(0, 10.5, 0);
+  ctx.scene.add(sheet);
+  const sheetEdge = new THREE.LineSegments(
+    new THREE.EdgesGeometry(sheet.geometry),
+    new THREE.LineBasicMaterial({ color: 0xcc0000 })
+  );
+  sheetEdge.position.copy(sheet.position);
+  ctx.scene.add(sheetEdge);
+
+  ortho(ctx, 65);
+}
+
+// PANEL 3 — Koli içi dizilim (144 kutu, 0 boşluk)
+{
+  const ctx = init('boxInside');
+
+  // Koli dış çerçeve
+  const outer = wire(400, 150, 400, 0x8b4513);
+  outer.position.set(0, 75, 0);
+  ctx.scene.add(outer);
+
+  // Iç çerçeve
+  const inner = wire(386, 136, 386, 0x2a9d8f);
+  inner.position.set(0, 7 + 68, 0);
+  inner.material.opacity = 0.5;
+  inner.material.transparent = true;
+  ctx.scene.add(inner);
+
+  const boxL = 96.5, boxW = 96.5, boxH = 15;
+  const cX = 4, cZ = 4, cY = 9;
+
+  for (let iy = 0; iy < cY; iy++) {
+    for (let ix = 0; ix < cX; ix++) {
+      for (let iz = 0; iz < cZ; iz++) {
+        const px = -193 + boxL / 2 + ix * boxL;
+        const pz = -193 + boxW / 2 + iz * boxW;
+        const py = 7 + boxH / 2 + iy * boxH;
+        const shade = (iy + ix + iz) % 2 === 0 ? 0xb5e48c : 0x98c77a;
+        const b = mesh(boxL, boxH, boxW, shade);
+        b.position.set(px, py, pz);
+        ctx.scene.add(b);
+        const e = new THREE.LineSegments(
+          new THREE.EdgesGeometry(b.geometry),
+          new THREE.LineBasicMaterial({ color: 0x2d5016, opacity: 0.45, transparent: true })
+        );
+        e.position.copy(b.position);
+        ctx.scene.add(e);
+      }
+    }
+  }
+
+  const grid = new THREE.GridHelper(1000, 20, 0x2a9d8f, 0x1a2028);
+  grid.material.opacity = 0.25;
+  grid.material.transparent = true;
+  ctx.scene.add(grid);
+
+  perspective(ctx, [550, 420, 620], [0, 75, 0]);
+}
+
+// PALET BUILDER
+function buildPallet(canvasId, palletL, palletW, layers, arr) {
+  const ctx = init(canvasId);
+  const pH = 145;
+  const p = mesh(palletL, pH, palletW, COLOR_PALLET);
+  p.position.set(0, pH / 2, 0);
+  ctx.scene.add(p);
+  const pe = new THREE.LineSegments(
+    new THREE.EdgesGeometry(p.geometry),
+    new THREE.LineBasicMaterial({ color: 0x5a2e10 })
+  );
+  pe.position.copy(p.position);
+  ctx.scene.add(pe);
+
+  const cH = 150;
+  arr.forEach((pos, idx) => {
+    for (let layer = 0; layer < layers; layer++) {
+      const color = (layer + idx) % 2 === 0 ? COLOR_CARTON : COLOR_CARTON_ALT;
+      const c = mesh(pos.L, cH, pos.W, color);
+      c.position.set(pos.x, pH + layer * cH + cH / 2, pos.z);
+      ctx.scene.add(c);
+      const ce = new THREE.LineSegments(
+        new THREE.EdgesGeometry(c.geometry),
+        new THREE.LineBasicMaterial({ color: 0x3a1f08, opacity: 0.6, transparent: true })
+      );
+      ce.position.copy(c.position);
+      ctx.scene.add(ce);
+    }
+  });
+
+  const grid = new THREE.GridHelper(3000, 20, 0x2a9d8f, 0x1a2028);
+  grid.material.opacity = 0.25;
+  grid.material.transparent = true;
+  ctx.scene.add(grid);
+
+  perspective(ctx,
+    [palletL * 1.2, palletL * 0.85, palletL * 1.2],
+    [0, layers * 75, 0]);
+}
+
+// Euro — koli 400×400, 3×2=6
+{
+  const arr = [];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 2; j++) {
+      arr.push({ x: -600 + i * 400 + 200, z: -400 + j * 400 + 200, L: 400, W: 400 });
+    }
+  }
+  buildPallet('euro', 1200, 800, 12, arr);
+}
+
+// US — koli 400×400, 3×2=6
+{
+  const arr = [];
+  const xOff = (1219 - 1200) / 2;
+  const zOff = (1016 - 800) / 2;
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 2; j++) {
+      arr.push({
+        x: -1219 / 2 + xOff + i * 400 + 200,
+        z: -1016 / 2 + zOff + j * 400 + 200,
+        L: 400, W: 400
+      });
+    }
+  }
+  buildPallet('us', 1219, 1016, 12, arr);
+}
+</script>
+</body>
+</html>
