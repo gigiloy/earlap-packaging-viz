@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>EARLAP Beauty Tape v2 — Kutu/Koli/Palet Kademeli 3D</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #1a1a1a; color: #e8e8e8; overflow: hidden; }
+  #scene { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; }
+  #panel { position: fixed; top: 16px; left: 16px; background: rgba(20, 20, 20, 0.94); padding: 16px 20px; border-radius: 8px; max-width: 380px; border: 1px solid #333; max-height: calc(100vh - 32px); overflow-y: auto; }
+  #panel::-webkit-scrollbar { width: 6px; }
+  #panel::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+  h1 { font-size: 16px; margin: 0 0 8px; color: #4ade80; }
+  h2 { font-size: 13px; margin: 14px 0 6px; color: #fbbf24; }
+  .info { font-size: 11px; color: #aaa; margin-bottom: 4px; }
+  .badge { display: inline-block; background: #4ade80; color: #000; font-size: 10px; padding: 2px 6px; border-radius: 3px; font-weight: 700; margin-left: 4px; }
+
+  .level-btn { background: #2a2a2a; border: 1px solid #444; color: #ddd; padding: 10px 12px; cursor: pointer; border-radius: 4px; font-size: 12px; transition: 0.15s; text-align: left; width: 100%; margin-bottom: 4px; }
+  .level-btn:hover { background: #3a3a3a; border-color: #60a5fa; }
+  .level-btn.active { background: #60a5fa; color: #000; border-color: #60a5fa; font-weight: 700; }
+  .level-btn .num { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; background: #444; color: #fff; border-radius: 50%; margin-right: 8px; font-weight: 700; }
+  .level-btn.active .num { background: #000; color: #4ade80; }
+
+  #stats { position: fixed; top: 16px; right: 16px; background: rgba(20, 20, 20, 0.94); padding: 16px 20px; border-radius: 8px; min-width: 280px; max-width: 320px; border: 1px solid #333; font-size: 12px; max-height: calc(100vh - 32px); overflow-y: auto; }
+  #stats h2 { font-size: 14px; margin: 0 0 10px; color: #4ade80; }
+  .stat-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #333; gap: 12px; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: #888; }
+  .stat-value { color: #fff; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .stat-value.highlight { color: #4ade80; }
+  .stat-value.warn { color: #fbbf24; }
+  .stat-value.danger { color: #ef4444; }
+
+  #legend { position: fixed; bottom: 16px; left: 16px; background: rgba(20, 20, 20, 0.92); padding: 12px 16px; border-radius: 8px; font-size: 11px; border: 1px solid #333; }
+  .legend-item { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+  .legend-swatch { width: 14px; height: 14px; border-radius: 2px; border: 1px solid #555; }
+  #controls-help { position: fixed; bottom: 16px; right: 16px; background: rgba(20, 20, 20, 0.85); padding: 8px 12px; border-radius: 6px; font-size: 10px; color: #888; }
+</style>
+</head>
+<body>
+
+<div id="scene"></div>
+
+<div id="panel">
+  <h1>EARLAP Beauty Tape v2 <span class="badge">YENI</span></h1>
+  <div class="info">Sheet: <b>87.5 x 70 mm</b></div>
+  <div class="info">Kutu DIS: <b>96.5 x 75 x 15 mm</b></div>
+  <div class="info">Cidar: <b>1 mm</b> (kalin Bristol)</div>
+  <div class="info">Kutu IC: <b>94.5 x 73 x 13 mm</b></div>
+  <div class="info">Master koli: K40 (40x40x30 cm cift dopel)</div>
+  <div class="info">Palet: EUR-1 1200x800x144 mm</div>
+
+  <h2>Goruntu Seviyesi</h2>
+  <button class="level-btn active" data-level="1"><span class="num">1</span>Sheet kutu icinde</button>
+  <button class="level-btn" data-level="2"><span class="num">2</span>Kutular K40 koli icinde</button>
+  <button class="level-btn" data-level="3"><span class="num">3</span>Koliler EUR-1 palette</button>
+</div>
+
+<div id="stats">
+  <h2 id="stats-title">Bilgi</h2>
+  <div id="stats-body"></div>
+</div>
+
+<div id="legend">
+  <div class="legend-item"><div class="legend-swatch" style="background:#fde68a"></div>Sheet (87.5 x 70 mm)</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#d4a574"></div>Bristol Kutu (1 mm cidar)</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#a87044"></div>K40 Master Koli (cift dopel)</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#8b5a2b"></div>EUR-1 Euro Palet</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#ef4444;opacity:0.5"></div>Kullanilmayan bosluk</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#4ade80"></div>Aktif yiglama cercevesi</div>
+</div>
+
+<div id="controls-help">Sol tik: dondur &nbsp;|&nbsp; Sag tik: kaydir &nbsp;|&nbsp; Tekerlek: zoom</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ===== Sabitler =====
+const SHEET = { L: 87.5, W: 70, H: 0.5 };
+const BRISTOL_WALL = 1.0;  // 1 mm cidar
+const CARTON_WALL = 7;     // K40 cift dopel
+const K40 = { outerL: 400, outerW: 400, outerH: 300 };
+const K40_CAVITY = { L: K40.outerL - 2 * CARTON_WALL, W: K40.outerW - 2 * CARTON_WALL, H: K40.outerH - 2 * CARTON_WALL };
+const PALLET = { L: 1200, W: 800, H: 144 };
+const MAX_HEIGHT = 1800;
+
+// ===== Tasarim =====
+const design = {
+  outerL: 96.5, outerW: 75, outerH: 15,
+  innerL: 96.5 - 2 * BRISTOL_WALL,   // 94.5
+  innerW: 75 - 2 * BRISTOL_WALL,     // 73
+  innerH: 15 - 2 * BRISTOL_WALL,     // 13
+  gridL: 4, gridW: 5, gridH: 19,
+  boxesPerCarton: 380,                // 4 * 5 * 19
+  boxWeight: 0.045,
+  cartonNetWeight: 17.1,
+};
+
+const PALLET_LAYOUT = {
+  rows: 3, cols: 2,
+  perLayer: 6,
+  layers: 5,
+  totalCartons: 30,
+};
+
+let activeLevel = 1;
+
+let scene, camera, renderer, controls;
+let contentGroup = null;
+
+function init() {
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a1a1a);
+  scene.fog = new THREE.Fog(0x1a1a1a, 4000, 12000);
+
+  camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 30000);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.getElementById('scene').appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+
+  const dir = new THREE.DirectionalLight(0xffffff, 0.95);
+  dir.position.set(1500, 2500, 1200);
+  dir.castShadow = true;
+  dir.shadow.mapSize.set(2048, 2048);
+  dir.shadow.camera.left = -2000;
+  dir.shadow.camera.right = 2000;
+  dir.shadow.camera.top = 2000;
+  dir.shadow.camera.bottom = -2000;
+  dir.shadow.camera.near = 100;
+  dir.shadow.camera.far = 6000;
+  scene.add(dir);
+
+  const fill = new THREE.DirectionalLight(0xb0c4de, 0.3);
+  fill.position.set(-1000, 800, -1000);
+  scene.add(fill);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI / 2.05;
+
+  window.addEventListener('resize', onResize);
+}
+
+function clearContent() {
+  if (contentGroup) {
+    scene.remove(contentGroup);
+    contentGroup.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        if (Array.isArray(o.material)) o.material.forEach(m => m.dispose());
+        else o.material.dispose();
+      }
+    });
+  }
+  contentGroup = new THREE.Group();
+}
+
+function makeMaterials() {
+  return {
+    sheetMat: new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.7 }),
+    sheetEdge: new THREE.LineBasicMaterial({ color: 0xa16207 }),
+    bristolMat: new THREE.MeshStandardMaterial({ color: 0xd4a574, roughness: 0.85, metalness: 0.05 }),
+    bristolMatT: new THREE.MeshStandardMaterial({ color: 0xd4a574, roughness: 0.85, transparent: true, opacity: 0.18, depthWrite: false }),
+    bristolEdge: new THREE.LineBasicMaterial({ color: 0x6b4423 }),
+    cartonMat: new THREE.MeshStandardMaterial({ color: 0xa87044, roughness: 0.78, metalness: 0.05 }),
+    cartonMatT: new THREE.MeshStandardMaterial({ color: 0xa87044, roughness: 0.78, transparent: true, opacity: 0.15, depthWrite: false }),
+    cartonEdge: new THREE.LineBasicMaterial({ color: 0x4a2e1c }),
+    palletMat: new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.85 }),
+    palletDark: new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.9 }),
+    wasteMat: new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.3, depthWrite: false }),
+    wasteEdge: new THREE.LineBasicMaterial({ color: 0xef4444 }),
+    activeFrame: new THREE.LineBasicMaterial({ color: 0x4ade80 }),
+    budgetFrame: new THREE.LineDashedMaterial({ color: 0xfbbf24, dashSize: 30, gapSize: 20, transparent: true, opacity: 0.7 }),
+  };
+}
+
+function addBox(group, dims, position, mat, edgeMat, edgeShrink = 0) {
+  const geo = new THREE.BoxGeometry(dims.x - edgeShrink, dims.y - edgeShrink, dims.z - edgeShrink);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(position.x, position.y, position.z);
+  if (mat.transparent !== true) {
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+  }
+  group.add(mesh);
+  if (edgeMat) {
+    const edges = new THREE.EdgesGeometry(geo);
+    const line = new THREE.LineSegments(edges, edgeMat);
+    line.position.copy(mesh.position);
+    group.add(line);
+  }
+}
+
+function addWasteBox(group, dims, position, mats) {
+  if (dims.x <= 0.1 || dims.y <= 0.1 || dims.z <= 0.1) return;
+  const geo = new THREE.BoxGeometry(dims.x, dims.y, dims.z);
+  const mesh = new THREE.Mesh(geo, mats.wasteMat);
+  mesh.position.set(position.x, position.y, position.z);
+  group.add(mesh);
+  const edges = new THREE.EdgesGeometry(geo);
+  const line = new THREE.LineSegments(edges, mats.wasteEdge);
+  line.position.copy(mesh.position);
+  group.add(line);
+}
+
+// ===== Seviye 1: Sheet & Kutu =====
+function buildLevel1(d, mats) {
+  // Bristol kutu (yari saydam)
+  addBox(contentGroup,
+    { x: d.outerL, y: d.outerH, z: d.outerW },
+    { x: 0, y: d.outerH / 2, z: 0 },
+    mats.bristolMatT, mats.bristolEdge);
+
+  // Ic kavite cercevesi (yesil)
+  const innerEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(d.innerL, d.innerH, d.innerW));
+  const innerLine = new THREE.LineSegments(innerEdges, mats.activeFrame);
+  innerLine.position.set(0, d.outerH / 2, 0);
+  contentGroup.add(innerLine);
+
+  // Sheet
+  const sheetY = BRISTOL_WALL + SHEET.H / 2;
+  addBox(contentGroup,
+    { x: SHEET.L, y: SHEET.H, z: SHEET.W },
+    { x: 0, y: sheetY, z: 0 },
+    mats.sheetMat, mats.sheetEdge);
+
+  // Slack bolgeleri
+  const slackL = (d.innerL - SHEET.L) / 2;
+  const slackW = (d.innerW - SHEET.W) / 2;
+  if (slackL > 0.05) {
+    addWasteBox(contentGroup,
+      { x: slackL, y: SHEET.H, z: SHEET.W },
+      { x: -d.innerL / 2 + slackL / 2, y: sheetY, z: 0 }, mats);
+    addWasteBox(contentGroup,
+      { x: slackL, y: SHEET.H, z: SHEET.W },
+      { x: d.innerL / 2 - slackL / 2, y: sheetY, z: 0 }, mats);
+  }
+  if (slackW > 0.05) {
+    addWasteBox(contentGroup,
+      { x: d.innerL, y: SHEET.H, z: slackW },
+      { x: 0, y: sheetY, z: -d.innerW / 2 + slackW / 2 }, mats);
+    addWasteBox(contentGroup,
+      { x: d.innerL, y: SHEET.H, z: slackW },
+      { x: 0, y: sheetY, z: d.innerW / 2 - slackW / 2 }, mats);
+  }
+
+  const dist = Math.max(d.outerL, d.outerW, d.outerH) * 3.5;
+  controls.target.set(0, d.outerH / 2, 0);
+  camera.position.set(dist, dist * 0.7, dist);
+  controls.update();
+  scene.add(contentGroup);
+}
+
+// ===== Seviye 2: Kutular K40 koli icinde =====
+function buildLevel2(d, mats) {
+  // K40 yari saydam
+  addBox(contentGroup,
+    { x: K40.outerL, y: K40.outerH, z: K40.outerW },
+    { x: 0, y: K40.outerH / 2, z: 0 },
+    mats.cartonMatT, mats.cartonEdge);
+
+  // Kavite cerceve
+  const cavityEdges = new THREE.EdgesGeometry(new THREE.BoxGeometry(K40_CAVITY.L, K40_CAVITY.H, K40_CAVITY.W));
+  const cavityLine = new THREE.LineSegments(cavityEdges, mats.activeFrame);
+  cavityLine.position.set(0, K40.outerH / 2, 0);
+  contentGroup.add(cavityLine);
+
+  // Kutu grid
+  const usedL = d.gridL * d.outerL;
+  const usedW = d.gridW * d.outerW;
+  const usedH = d.gridH * d.outerH;
+  const cavityX0 = -K40_CAVITY.L / 2;
+  const cavityZ0 = -K40_CAVITY.W / 2;
+  const cavityY0 = CARTON_WALL;
+
+  const offsetL = (K40_CAVITY.L - usedL) / 2;
+  const offsetW = (K40_CAVITY.W - usedW) / 2;
+
+  for (let iL = 0; iL < d.gridL; iL++) {
+    for (let iW = 0; iW < d.gridW; iW++) {
+      for (let iH = 0; iH < d.gridH; iH++) {
+        const x = cavityX0 + offsetL + iL * d.outerL + d.outerL / 2;
+        const z = cavityZ0 + offsetW + iW * d.outerW + d.outerW / 2;
+        const y = cavityY0 + iH * d.outerH + d.outerH / 2;
+        addBox(contentGroup,
+          { x: d.outerL, y: d.outerH, z: d.outerW },
+          { x, y, z },
+          mats.bristolMat, mats.bristolEdge, 0.3);
+      }
+    }
+  }
+
+  // Israf bolgeleri
+  // W ekseni: 11 mm bos
+  const wasteW = K40_CAVITY.W - usedW;
+  if (wasteW > 0.5) {
+    addWasteBox(contentGroup,
+      { x: usedL, y: usedH, z: wasteW },
+      { x: 0, y: cavityY0 + usedH / 2, z: cavityZ0 + offsetW + usedW + wasteW / 2 - offsetW / 2 + offsetW / 2 + (wasteW/2 - wasteW/2) },
+      mats);
+    // Daha basit: arka tarafa yerlestir
+  }
+  // L ekseni TAM, israf yok
+  // H ekseni: 1 mm ust bos
+  const wasteH = K40_CAVITY.H - usedH;
+  if (wasteH > 0.5) {
+    addWasteBox(contentGroup,
+      { x: K40_CAVITY.L, y: wasteH, z: K40_CAVITY.W },
+      { x: 0, y: cavityY0 + usedH + wasteH / 2, z: 0 },
+      mats);
+  }
+
+  const dist = Math.max(K40.outerL, K40.outerW, K40.outerH) * 2.2;
+  controls.target.set(0, K40.outerH / 2, 0);
+  camera.position.set(dist, dist * 0.65, dist);
+  controls.update();
+  scene.add(contentGroup);
+}
+
+// ===== Seviye 3: Koliler palet uzerinde =====
+function buildLevel3(d, mats) {
+  buildPallet(mats);
+
+  const { rows, cols, layers } = PALLET_LAYOUT;
+  const totalRowSpan = rows * K40.outerL;
+  const totalColSpan = cols * K40.outerW;
+  const startX = -totalRowSpan / 2 + K40.outerL / 2;
+  const startZ = -totalColSpan / 2 + K40.outerW / 2;
+
+  for (let layer = 0; layer < layers; layer++) {
+    const yBase = PALLET.H + layer * K40.outerH + K40.outerH / 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        addBox(contentGroup,
+          { x: K40.outerL, y: K40.outerH, z: K40.outerW },
+          { x: startX + r * K40.outerL, y: yBase, z: startZ + c * K40.outerW },
+          mats.cartonMat, mats.cartonEdge, 4);
+      }
+    }
+  }
+
+  const stackH = layers * K40.outerH;
+  const cartonFrameGeo = new THREE.BoxGeometry(totalRowSpan + 30, stackH + 30, totalColSpan + 30);
+  const cartonFrame = new THREE.LineSegments(new THREE.EdgesGeometry(cartonFrameGeo), mats.activeFrame);
+  cartonFrame.position.set(0, PALLET.H + stackH / 2, 0);
+  contentGroup.add(cartonFrame);
+
+  const budgetH = MAX_HEIGHT - PALLET.H;
+  const budgetGeo = new THREE.BoxGeometry(PALLET.L, budgetH, PALLET.W);
+  const budgetFrame = new THREE.LineSegments(new THREE.EdgesGeometry(budgetGeo), mats.budgetFrame);
+  budgetFrame.position.set(0, PALLET.H + budgetH / 2, 0);
+  budgetFrame.computeLineDistances();
+  contentGroup.add(budgetFrame);
+
+  controls.target.set(0, PALLET.H + stackH / 2, 0);
+  camera.position.set(2800, 2400, 2800);
+  controls.update();
+  scene.add(contentGroup);
+}
+
+function buildPallet(mats) {
+  const topGeo = new THREE.BoxGeometry(PALLET.L, 22, PALLET.W);
+  const top = new THREE.Mesh(topGeo, mats.palletMat);
+  top.position.set(0, PALLET.H - 11, 0);
+  top.castShadow = true; top.receiveShadow = true;
+  contentGroup.add(top);
+  const bot = new THREE.Mesh(topGeo, mats.palletMat);
+  bot.position.set(0, 11, 0);
+  bot.castShadow = true; bot.receiveShadow = true;
+  contentGroup.add(bot);
+
+  const blockH = PALLET.H - 44;
+  const blockSize = 100;
+  const positions = [
+    [-PALLET.L/2 + blockSize/2, -PALLET.W/2 + blockSize/2],
+    [0, -PALLET.W/2 + blockSize/2],
+    [PALLET.L/2 - blockSize/2, -PALLET.W/2 + blockSize/2],
+    [-PALLET.L/2 + blockSize/2, 0],
+    [0, 0],
+    [PALLET.L/2 - blockSize/2, 0],
+    [-PALLET.L/2 + blockSize/2, PALLET.W/2 - blockSize/2],
+    [0, PALLET.W/2 - blockSize/2],
+    [PALLET.L/2 - blockSize/2, PALLET.W/2 - blockSize/2],
+  ];
+  const blockGeo = new THREE.BoxGeometry(blockSize, blockH, blockSize);
+  for (const [x, z] of positions) {
+    const blk = new THREE.Mesh(blockGeo, mats.palletDark);
+    blk.position.set(x, 22 + blockH/2, z);
+    blk.castShadow = true;
+    contentGroup.add(blk);
+  }
+
+  const groundGeo = new THREE.PlaneGeometry(8000, 8000);
+  const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.95 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  contentGroup.add(ground);
+
+  const grid = new THREE.GridHelper(4800, 24, 0x333333, 0x2a2a2a);
+  grid.position.y = 0.5;
+  contentGroup.add(grid);
+}
+
+function updateStats() {
+  const d = design;
+  const title = document.getElementById('stats-title');
+  const body = document.getElementById('stats-body');
+
+  const slackL_total = d.innerL - SHEET.L;
+  const slackW_total = d.innerW - SHEET.W;
+  const slackL_perSide = slackL_total / 2;
+  const slackW_perSide = slackW_total / 2;
+  const slackW_class = slackW_perSide < 1 ? 'danger' : slackW_perSide < 2 ? 'warn' : 'highlight';
+
+  const cartonCavityVol = K40_CAVITY.L * K40_CAVITY.W * K40_CAVITY.H;
+  const boxOuterVol = d.outerL * d.outerW * d.outerH;
+  const cartonFill = (d.boxesPerCarton * boxOuterVol / cartonCavityVol) * 100;
+
+  const palletCartonsTotal = PALLET_LAYOUT.totalCartons;
+  const totalSheets = palletCartonsTotal * d.boxesPerCarton;
+  const stackHeight = PALLET.H + PALLET_LAYOUT.layers * K40.outerH;
+  const palletWeight = palletCartonsTotal * (d.cartonNetWeight + 0.55) + 25;
+
+  const palletFootprint = PALLET.L * PALLET.W;
+  const cartonFootprintTotal = PALLET_LAYOUT.perLayer * K40.outerL * K40.outerW;
+  const baseFill = (cartonFootprintTotal / palletFootprint) * 100;
+  const palletVolBudget = palletFootprint * (MAX_HEIGHT - PALLET.H);
+  const cartonVolTotal = palletCartonsTotal * K40.outerL * K40.outerW * K40.outerH;
+  const cartonVolFill = (cartonVolTotal / palletVolBudget) * 100;
+
+  if (activeLevel === 1) {
+    title.textContent = 'Sheet Yerlesimi';
+    body.innerHTML = `
+      <h2 style="margin-top:0;">Kutu Olculeri</h2>
+      <div class="stat-row"><span class="stat-label">Dis L x W x H</span><span class="stat-value">${d.outerL} x ${d.outerW} x ${d.outerH} mm</span></div>
+      <div class="stat-row"><span class="stat-label">Ic L x W x H</span><span class="stat-value">${d.innerL.toFixed(1)} x ${d.innerW.toFixed(1)} x ${d.innerH.toFixed(1)} mm</span></div>
+      <div class="stat-row"><span class="stat-label">Cidar</span><span class="stat-value">${BRISTOL_WALL} mm cift duvar</span></div>
+
+      <h2>Sheet</h2>
+      <div class="stat-row"><span class="stat-label">Sheet L x W</span><span class="stat-value">${SHEET.L} x ${SHEET.W} mm</span></div>
+
+      <h2>Slack (Bosluk)</h2>
+      <div class="stat-row"><span class="stat-label">L ekseni toplam</span><span class="stat-value highlight">${slackL_total.toFixed(2)} mm</span></div>
+      <div class="stat-row"><span class="stat-label">L ekseni / yan</span><span class="stat-value highlight">${slackL_perSide.toFixed(2)} mm</span></div>
+      <div class="stat-row"><span class="stat-label">W ekseni toplam</span><span class="stat-value ${slackW_class}">${slackW_total.toFixed(2)} mm</span></div>
+      <div class="stat-row"><span class="stat-label">W ekseni / yan</span><span class="stat-value ${slackW_class}">${slackW_perSide.toFixed(2)} mm</span></div>
+      <div class="stat-row"><span class="stat-label">Risk</span><span class="stat-value ${slackW_class}">${slackW_perSide < 1 ? 'Sıkı' : slackW_perSide < 2 ? 'Marjinal' : 'Rahat'}</span></div>
+    `;
+  } else if (activeLevel === 2) {
+    title.textContent = 'K40 Koli Doluluk';
+    body.innerHTML = `
+      <h2 style="margin-top:0;">K40 Master Koli</h2>
+      <div class="stat-row"><span class="stat-label">Dis olcu</span><span class="stat-value">400 x 400 x 300 mm</span></div>
+      <div class="stat-row"><span class="stat-label">Ic kavite</span><span class="stat-value">386 x 386 x 286 mm</span></div>
+      <div class="stat-row"><span class="stat-label">Cidar</span><span class="stat-value">7 mm cift dopel</span></div>
+
+      <h2>Kutu Yerlesim</h2>
+      <div class="stat-row"><span class="stat-label">Grid (LxWxH)</span><span class="stat-value">${d.gridL} x ${d.gridW} x ${d.gridH}</span></div>
+      <div class="stat-row"><span class="stat-label">L: ${d.gridL} x ${d.outerL}</span><span class="stat-value highlight">${d.gridL * d.outerL} / 386 (TAM)</span></div>
+      <div class="stat-row"><span class="stat-label">W: ${d.gridW} x ${d.outerW}</span><span class="stat-value warn">${d.gridW * d.outerW} / 386 (-${386 - d.gridW * d.outerW})</span></div>
+      <div class="stat-row"><span class="stat-label">H: ${d.gridH} x ${d.outerH}</span><span class="stat-value">${d.gridH * d.outerH} / 286 (-${286 - d.gridH * d.outerH})</span></div>
+      <div class="stat-row"><span class="stat-label">KUTU/KOLI</span><span class="stat-value highlight">${d.boxesPerCarton}</span></div>
+      <div class="stat-row"><span class="stat-label">Hacim doluluk</span><span class="stat-value highlight">%${cartonFill.toFixed(2)}</span></div>
+      <div class="stat-row"><span class="stat-label">Net agirlik</span><span class="stat-value">${d.cartonNetWeight.toFixed(1)} kg</span></div>
+    `;
+  } else {
+    title.textContent = 'EUR-1 Palet Doluluk';
+    body.innerHTML = `
+      <h2 style="margin-top:0;">EUR-1 Palet</h2>
+      <div class="stat-row"><span class="stat-label">Olcu</span><span class="stat-value">1200 x 800 x 144 mm</span></div>
+      <div class="stat-row"><span class="stat-label">Max yuk yuksekligi</span><span class="stat-value">1800 mm</span></div>
+
+      <h2>K40 Yerlesim</h2>
+      <div class="stat-row"><span class="stat-label">Layout</span><span class="stat-value">${PALLET_LAYOUT.rows} x ${PALLET_LAYOUT.cols} = ${PALLET_LAYOUT.perLayer}/katman</span></div>
+      <div class="stat-row"><span class="stat-label">Katman</span><span class="stat-value">${PALLET_LAYOUT.layers}</span></div>
+      <div class="stat-row"><span class="stat-label">Toplam koli</span><span class="stat-value">${PALLET_LAYOUT.totalCartons}</span></div>
+      <div class="stat-row"><span class="stat-label">Yiglama yuksekligi</span><span class="stat-value">${stackHeight} mm</span></div>
+      <div class="stat-row"><span class="stat-label">Palet agirligi</span><span class="stat-value">${palletWeight.toFixed(0)} kg</span></div>
+
+      <h2>Palet Doluluk</h2>
+      <div class="stat-row"><span class="stat-label">Taban doluluk</span><span class="stat-value highlight">%${baseFill.toFixed(1)}</span></div>
+      <div class="stat-row"><span class="stat-label">Hacim doluluk (koli)</span><span class="stat-value highlight">%${cartonVolFill.toFixed(1)}</span></div>
+      <div class="stat-row"><span class="stat-label">L ekseni bos</span><span class="stat-value highlight">0 mm (TAM)</span></div>
+      <div class="stat-row"><span class="stat-label">W ekseni bos</span><span class="stat-value highlight">0 mm (TAM)</span></div>
+      <div class="stat-row"><span class="stat-label">Ust bos</span><span class="stat-value">${MAX_HEIGHT - stackHeight} mm</span></div>
+
+      <h2>Toplam</h2>
+      <div class="stat-row"><span class="stat-label">SHEET / PALET</span><span class="stat-value highlight">${totalSheets.toLocaleString('tr-TR')}</span></div>
+    `;
+  }
+}
+
+function rebuild() {
+  clearContent();
+  const mats = makeMaterials();
+
+  if (activeLevel === 1) {
+    controls.maxPolarAngle = Math.PI;
+    controls.minDistance = 50;
+    controls.maxDistance = 1500;
+  } else if (activeLevel === 2) {
+    controls.maxPolarAngle = Math.PI / 2.05;
+    controls.minDistance = 200;
+    controls.maxDistance = 3000;
+  } else {
+    controls.maxPolarAngle = Math.PI / 2.05;
+    controls.minDistance = 800;
+    controls.maxDistance = 8000;
+  }
+
+  if (activeLevel === 1) buildLevel1(design, mats);
+  else if (activeLevel === 2) buildLevel2(design, mats);
+  else buildLevel3(design, mats);
+
+  updateStats();
+}
+
+function setupUI() {
+  document.querySelectorAll('[data-level]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeLevel = parseInt(btn.dataset.level);
+      document.querySelectorAll('[data-level]').forEach(b => b.classList.toggle('active', b === btn));
+      rebuild();
+    });
+  });
+}
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+init();
+setupUI();
+rebuild();
+animate();
+</script>
+</body>
+</html>
